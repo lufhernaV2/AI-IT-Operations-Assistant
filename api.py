@@ -1,6 +1,8 @@
 from fastapi import FastAPI, HTTPException
 from ticket_processor import process_ticket
 from base_models import Ticket, TicketResponse
+from ticket_service import prepare_ticket, should_escalate
+
 
 app = FastAPI()
 
@@ -44,13 +46,15 @@ def create_ticket(ticket: Ticket):
 
     tickets_db[ticket.id] = ticket_data
 
-    processed_message = process_ticket(ticket_data)
+    processed_message = prepare_ticket(ticket_data)
+
+    requires_escalation = should_escalate(ticket_data)
 
     return {
         "ticket_id": ticket.id,
         "message": processed_message,
-        # "priority": ticket.priority,
         "status": "received",
+        "requires_escalation": requires_escalation,
         "internal_notes": "This is an internal note and should not be exposed in the response"
     }
 

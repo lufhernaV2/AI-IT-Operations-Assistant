@@ -32,6 +32,7 @@ def test_create_ticket_success():
     assert response.json()["ticket_id"] == 1045
     assert response.json()["message"] == "Ticket 1045: VPN connection failed"
     assert response.json()["status"] == "received"
+    assert response.json()["requires_escalation"] is True
 
 
 
@@ -69,5 +70,31 @@ def test_create_ticket_duplicate_id():
     assert get_response.status_code == 200
     assert get_response.json()["description"] == "VPN connection failed"
     assert get_response.json()["priority"] == "High"
+
+
+
+@pytest.mark.parametrize(
+    "ticket_id, description, priority, expected",
+    [
+        (5001, "VPN connection failed", "High", True),
+        (5002, "VPN connection failed", "Low", False),
+        (5003, "Printer not working", "High", False),
+    ]
+)
+def test_ticket_escalation_api(
+    ticket_id, description, priority, expected
+):
+    ticket_data = {
+        "id": ticket_id,
+        "description": description,
+        "priority": priority
+    }
+
+    response = client.post("/tickets", json=ticket_data)
+
+    assert response.status_code == 201
+    assert response.json()["ticket_id"] == ticket_id
+    assert response.json()["requires_escalation"] is expected
+
 
 

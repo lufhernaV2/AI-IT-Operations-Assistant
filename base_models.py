@@ -11,3 +11,5 @@ class TicketResponse(BaseModel):
     ticket_id: int
     message: str
     status: str
+    requires_escalation: bool
+    
