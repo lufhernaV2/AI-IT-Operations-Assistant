@@ -378,3 +378,61 @@ API integration tests:
 - Expand validation and API test coverage.
 - Improve application structure as additional functionality is introduced.
 - Begin preparing the backend for persistent storage and AI-assisted ticket-processing workflows.
+
+## Day 5 — Service Layer and Ticket Escalation Logic
+
+**Status:** Completed
+
+### Objectives
+
+Improve backend architecture by introducing a reusable service layer and implementing deterministic business rules for ticket escalation.
+
+### Implemented
+
+- Created `ticket_service.py` to separate service operations from HTTP endpoint handling.
+- Added `prepare_ticket()` to coordinate existing ticket-processing logic.
+- Updated `POST /tickets` to call the service layer instead of calling `process_ticket()` directly.
+- Implemented `should_escalate()` to flag High-priority VPN incidents for immediate review.
+- Added parameterized PyTest coverage for escalation decisions.
+
+### Business Rules
+
+A ticket requires escalation when:
+
+- Its priority is `High`.
+- Its description contains `VPN`, using case-insensitive matching.
+
+All other tested combinations return `False`.
+
+### Automated Testing
+
+Added five parameterized escalation test cases covering:
+
+- High-priority VPN ticket — escalation required.
+- Low-priority VPN ticket — no escalation.
+- High-priority printer ticket — no escalation.
+- Medium-priority VPN ticket — no escalation.
+- Low-priority ticket with an empty description — no escalation.
+
+**Expected full regression suite: 11 tests.**
+
+### Important Engineering Concepts
+
+- Service-layer architecture
+- Separation of concerns
+- Refactoring without changing the API contract
+- Deterministic business rules
+- Boolean conditions and logical operators
+- Parameterized tests with PyTest
+- Positive, negative, and edge-case testing
+
+### Current Limitations
+
+- Escalation decisions are not yet connected to API responses or operational workflows.
+- The application does not automatically notify support teams.
+- Ticket data is still stored in memory.
+- No LLM classification or AI troubleshooting functionality has been introduced.
+
+### Next Steps
+
+Connect escalation decisions to ticket workflows, extend business-rule validation, and prepare the application for more advanced AI-assisted operations.
