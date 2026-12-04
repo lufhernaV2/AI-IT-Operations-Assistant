@@ -436,3 +436,97 @@ Added five parameterized escalation test cases covering:
 ### Next Steps
 
 Connect escalation decisions to ticket workflows, extend business-rule validation, and prepare the application for more advanced AI-assisted operations.
+
+## Day 6 — API-Driven Ticket Triage
+
+**Status:** Completed
+
+### Objectives
+
+Connect the deterministic ticket-escalation rule to the FastAPI backend and expose the decision through a validated API response.
+
+### Implemented
+
+- Integrated `should_escalate()` into the existing `POST /tickets` workflow.
+- Extended the Pydantic `TicketResponse` model with `requires_escalation: bool`.
+- Updated the API response to communicate whether a newly submitted ticket requires immediate review.
+- Preserved the existing ticket-creation workflow and HTTP `201 Created` response.
+- Extended the successful ticket-creation test to verify the escalation decision.
+- Added three parameterized API integration tests for escalation behavior.
+
+### Business Rules
+
+A ticket receives `requires_escalation: true` when:
+
+- Its priority is `High`.
+- Its description contains `VPN`, using case-insensitive matching.
+
+Otherwise, the API returns `requires_escalation: false`.
+
+### Automated Testing
+
+New API integration scenarios:
+
+- High-priority VPN issue — escalation required.
+- Low-priority VPN issue — escalation not required.
+- High-priority printer issue — escalation not required.
+
+**Expected full regression suite: 14 passing tests.**
+
+### Architecture
+
+The application now follows this workflow:
+
+1. FastAPI receives the ticket and validates it using Pydantic.
+2. The service layer generates the processed ticket message.
+3. The escalation function evaluates the business rule.
+4. The API returns a structured response containing the escalation decision.
+
+### Current Limitations
+
+- The escalation decision is returned to clients but does not trigger an operational action.
+- Ticket storage remains in memory.
+- The application does not yet use an LLM for classification, troubleshooting, or reasoning.
+- Authentication, authorization, and persistent storage have not been implemented.
+
+### Next Steps
+
+Extend ticket triage into an actionable workflow while keeping business decisions separate from operational actions.
+
+## Day 7 — Actionable Ticket Triage Recommendations
+
+**Status:** Completed
+
+### Objectives
+Extend ticket triage beyond a Boolean escalation decision by generating a structured recommended action.
+
+### Implemented
+- Added `triage_ticket()` to `ticket_service.py`.
+- Reused the existing `should_escalate()` business rule.
+- Implemented two recommendations:
+  - `immediate_it_review` for tickets requiring escalation.
+  - `standard_queue` for tickets not requiring escalation.
+- Refactored `POST /tickets` to call `triage_ticket()`.
+- Extended the `TicketResponse` model with `recommended_action: str`.
+- Updated the HTTP response to include the recommended action.
+
+### Automated Testing
+- Extended the existing parameterized API integration test to validate both escalation decisions and recommended actions.
+- Verified three scenarios: High-priority VPN, Low-priority VPN, and High-priority printer.
+- Expected full regression suite: **14 tests**.
+
+### Engineering Concepts
+- Separation of business decisions, recommendations, and actions.
+- Reusing tested service-layer functionality.
+- Maintaining backward-compatible response behavior during refactoring.
+- Testing API response contracts.
+- Deterministic workflows as a foundation for AI agents.
+
+### Limitations
+- Recommendations do not trigger external operations.
+- No automatic notifications, ticket assignments, or Jira integrations.
+- No LLM-powered ticket analysis yet.
+- Ticket storage remains in memory.
+
+### Next Steps
+Introduce a controlled workflow for acting on recommendations, with validation and appropriate authorization before external actions are executed.

@@ -73,6 +73,7 @@ def test_create_ticket_duplicate_id():
 
 
 
+
 @pytest.mark.parametrize(
     "ticket_id, description, priority, expected",
     [
@@ -95,6 +96,16 @@ def test_ticket_escalation_api(
     assert response.status_code == 201
     assert response.json()["ticket_id"] == ticket_id
     assert response.json()["requires_escalation"] is expected
+
+    expected_action = (
+        "immediate_it_review"
+        if expected
+        else "standard_queue"
+    )
+
+    assert response.json()["recommended_action"] == expected_action
+
+
 
 
 

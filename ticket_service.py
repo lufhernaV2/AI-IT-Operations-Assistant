@@ -15,3 +15,16 @@ def should_escalate(ticket_data: dict) -> bool:
 
     return False
 
+
+def triage_ticket(ticket_data: dict) -> dict:
+    requires_escalation = should_escalate(ticket_data)
+
+    if requires_escalation:
+        recommended_action = "immediate_it_review"
+    else:
+        recommended_action = "standard_queue"
+
+    return {
+        "requires_escalation": requires_escalation,
+        "recommended_action": recommended_action
+    }
